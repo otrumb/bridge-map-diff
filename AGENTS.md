@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Go 1.23+ offline CLI for bridge-map semantic review.
+Go 1.25.0+ offline CLI for bridge-map semantic review.
 
 ## Commands
 - `CGO_ENABLED=0 go test -shuffle=on -count=1 ./...` verifies parser, engine, CLI, and corpus replay.

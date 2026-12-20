@@ -4,7 +4,7 @@ Offline semantic diff CLI for native bridge-map snapshots. Tool reports factual 
 
 ## Install and try locally
 
-Requires Go 1.23+ to build from source. Prebuilt v0.1.0 archives target Windows
+Requires Go 1.25.0+ to build from source; CI and releases use Go 1.27.5. Prebuilt v0.1.0 archives target Windows
 amd64 and Linux amd64; no Go installation is needed to run those binaries.
 
 For a packaged install, download the matching archive and `SHA256SUMS` from
