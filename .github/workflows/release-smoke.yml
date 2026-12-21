@@ -1,0 +1,53 @@
+name: release smoke
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/release-smoke.yml']
+
+permissions: {}
+
+jobs:
+  linux-amd64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify and smoke test published Linux amd64 release
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -s)" = Linux
+          test "$(uname -m)" = x86_64
+          cd "$(mktemp -d)"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+            --connect-timeout 15 --max-time 120 \
+            --output release.tar.gz \
+            https://github.com/otrumb/bridge-map-diff/releases/download/v0.1.1/bridge-map-diff_v0.1.1_linux_amd64.tar.gz
+          # Independently verified release hash recorded in the publication receipt.
+          printf '%s  release.tar.gz\n' 7430ba4552aaef1ac686171e893909c87d04136da10e3b2515f3b7970f904553 | sha256sum --check --strict -
+          tar -xzf release.tar.gz LICENSE bridge-map-diff
+          test -s LICENSE
+          test -x bridge-map-diff
+
+          # Synthetic native schema from README.md; no repository checkout needed.
+          printf '%s\n' '{"version":1,"mappings":[]}' > before.json
+          cat > after.json <<'JSON'
+          {"version":1,"mappings":[{"registry":"example","scope":"","route":"canonical","origin":{"chain":"ethereum","kind":"evm","address":"0xde709f2102306220921060314715629080e2fb77","decimals":18},"destination":{"chain":"base","kind":"evm","address":"0x1111111111111111111111111111111111111111","decimals":18},"symbol":"TOK"}]}
+          JSON
+          sed 's/0x1111111111111111111111111111111111111111/0x0000000000000000000000000000000000000000/' after.json > review.json
+
+          status=0
+          ./bridge-map-diff --schema native --format text before.json after.json > addition.txt || status=$?
+          test "$status" -eq 1
+          grep -Fx 'bridge-map-diff: 1 change(s), 0 review, 1 info' addition.txt
+          grep -E '^INFO addition ' addition.txt
+
+          status=0
+          ./bridge-map-diff --schema native --format text before.json review.json > review.txt || status=$?
+          test "$status" -eq 2
+          grep -Fx 'bridge-map-diff: 2 change(s), 1 review, 1 info' review.txt
+          grep -E '^INFO addition ' review.txt
+          grep -E '^REVIEW zero_address ' review.txt
+
+          ./bridge-map-diff --schema native before.json before.json > unchanged.txt
+          test "$(cat unchanged.txt)" = 'bridge-map-diff: 0 change(s), 0 review, 0 info'
