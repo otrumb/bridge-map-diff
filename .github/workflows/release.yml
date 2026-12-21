@@ -2,7 +2,7 @@ name: release
 
 on:
   push:
-    tags: ['v0.1.0']
+    tags: ['v0.1.1']
 
 permissions:
   contents: read
@@ -31,7 +31,7 @@ jobs:
         env:
           CGO_ENABLED: '0'
         run: |
-          test "$GITHUB_REF_NAME" = "v0.1.0"
+          test "$GITHUB_REF_NAME" = "v0.1.1"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           go test -shuffle=on -count=1 ./...
           go vet ./...
@@ -65,11 +65,11 @@ jobs:
           cp LICENSE dist/windows/LICENSE
           touch -d @0 dist/linux/*
           touch -d '1980-01-01 00:00:00 UTC' dist/windows/*
-          tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -C dist/linux -cf - LICENSE bridge-map-diff | gzip -n > dist/bridge-map-diff_v0.1.0_linux_amd64.tar.gz
-          (cd dist/windows && zip -X ../bridge-map-diff_v0.1.0_windows_amd64.zip LICENSE bridge-map-diff.exe)
-          (cd dist && sha256sum bridge-map-diff_v0.1.0_linux_amd64.tar.gz bridge-map-diff_v0.1.0_windows_amd64.zip > SHA256SUMS)
-          tar -tzf dist/bridge-map-diff_v0.1.0_linux_amd64.tar.gz | grep -Fx LICENSE
-          unzip -Z1 dist/bridge-map-diff_v0.1.0_windows_amd64.zip | grep -Fx LICENSE
+          tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -C dist/linux -cf - LICENSE bridge-map-diff | gzip -n > dist/bridge-map-diff_v0.1.1_linux_amd64.tar.gz
+          (cd dist/windows && zip -X ../bridge-map-diff_v0.1.1_windows_amd64.zip LICENSE bridge-map-diff.exe)
+          (cd dist && sha256sum bridge-map-diff_v0.1.1_linux_amd64.tar.gz bridge-map-diff_v0.1.1_windows_amd64.zip > SHA256SUMS)
+          tar -tzf dist/bridge-map-diff_v0.1.1_linux_amd64.tar.gz | grep -Fx LICENSE
+          unzip -Z1 dist/bridge-map-diff_v0.1.1_windows_amd64.zip | grep -Fx LICENSE
       - name: Publish new release (fails if existing)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -78,4 +78,4 @@ jobs:
           remote_target="$(git ls-remote origin "refs/tags/${GITHUB_REF_NAME}^{}" | awk 'NR == 1 { print $1 }')"
           test -n "$remote_target"
           test "$remote_target" = "$GITHUB_SHA"
-          gh release create "$GITHUB_REF_NAME" dist/bridge-map-diff_v0.1.0_linux_amd64.tar.gz dist/bridge-map-diff_v0.1.0_windows_amd64.zip dist/SHA256SUMS --generate-notes --verify-tag
+          gh release create "$GITHUB_REF_NAME" dist/bridge-map-diff_v0.1.1_linux_amd64.tar.gz dist/bridge-map-diff_v0.1.1_windows_amd64.zip dist/SHA256SUMS --generate-notes --verify-tag

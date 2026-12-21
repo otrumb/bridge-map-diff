@@ -96,4 +96,4 @@ See `PROVENANCE.md` and `corpus/manifest.json` for evidence.
 
 ## Release
 
-Only exact tag `v0.1.0` publishes. Windows and Ubuntu validate tagged commit with CGO disabled before release job receives `contents: write`. Linux and Windows amd64 archives include `LICENSE`; `SHA256SUMS` covers archives only.
+The next release is `v0.1.1`; only that exact tag publishes with this workflow. The v0.1.0 install links above refer to the existing release and remain unchanged until v0.1.1 is published. Windows and Ubuntu validate tagged commit with CGO disabled before release job receives `contents: write`. Linux and Windows amd64 archives include `LICENSE`; `SHA256SUMS` covers archives only.
