@@ -4,16 +4,20 @@ Offline semantic diff CLI for native bridge-map snapshots. Tool reports factual 
 
 ## Install and try locally
 
-Requires Go 1.25.0+ to build from source; CI and releases use Go 1.27.5. Prebuilt v0.1.0 archives target Windows
+Requires Go 1.25.0+ to build from source; CI and releases use Go 1.27.5. Prebuilt v0.1.1 archives target Windows
 amd64 and Linux amd64; no Go installation is needed to run those binaries.
 
 For a packaged install, download the matching archive and `SHA256SUMS` from
-[release v0.1.0](https://github.com/otrumb/bridge-map-diff/releases/tag/v0.1.0),
+[release v0.1.1](https://github.com/otrumb/bridge-map-diff/releases/tag/v0.1.1),
 verify the archive hash against `SHA256SUMS`, then extract it and put the binary
 on your `PATH`. See [Release](#release) for archive contents and release gates.
 
-Or build from a source checkout. Run these PowerShell commands from the repository
-root (the tracked `examples/` files are synthetic and need no network access):
+To smoke-test the packaged binary, get the synthetic `examples/` directory from
+the [v0.1.1 source tree](https://github.com/otrumb/bridge-map-diff/tree/v0.1.1/examples);
+the binary archives do not include it. Run the comparisons below from the source
+tree root, using `bridge-map-diff.exe` on `PATH` instead of `./bridge-map-diff.exe`.
+Skip the first two lines if using the packaged binary. To test a source build,
+run the full block in PowerShell from the repository root:
 
 ```powershell
 $env:CGO_ENABLED = "0"
@@ -96,4 +100,4 @@ See `PROVENANCE.md` and `corpus/manifest.json` for evidence.
 
 ## Release
 
-The next release is `v0.1.1`; only that exact tag publishes with this workflow. The v0.1.0 install links above refer to the existing release and remain unchanged until v0.1.1 is published. Windows and Ubuntu validate tagged commit with CGO disabled before release job receives `contents: write`. Linux and Windows amd64 archives include `LICENSE`; `SHA256SUMS` covers archives only.
+The published release is `v0.1.1`; the release workflow is scoped to that exact tag. Windows and Ubuntu validate the tagged commit with CGO disabled before the release job receives `contents: write`. Linux and Windows amd64 archives include the CLI and `LICENSE`; `SHA256SUMS` covers archives only.
